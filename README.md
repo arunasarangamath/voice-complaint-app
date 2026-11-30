@@ -1,4 +1,4 @@
-# Voice Complaint App
+# VoiceMate
 
 Speak or type a civic complaint, add a photo and location, confirm it, and get a ticket number.
 
