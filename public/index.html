@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Complaint App (Demo)</title>
+<title>VoiceMate</title>
 <style>
   html{min-height:100%;background:radial-gradient(circle at 55% 18%,#1331c9 0,#071774 42%,#040a40 100%) fixed}
   body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;padding:16px 24px 24px 224px;color:#fff}
@@ -44,7 +44,7 @@
 </style>
 </head>
 <body>
-<h2>Complaint App</h2>
+
 <p id="msg" role="status"></p>
 
 <div id="home">
@@ -75,7 +75,7 @@
   <button class="primary" onclick="submitFromHome()">Submit Complaint &nbsp;→</button>
 </div>
 
-</div>
+
 
 <div id="form" hidden>
   <label>📷 Photo <input type="file" id="photo" accept="image/*" capture="environment"></label>
@@ -289,7 +289,7 @@ async function readBack() {
 
   draft = {text, category, landmark, location, photo: photoData};
   $('yesBtn').hidden = false; // backup for very noisy places
-  await speak(`Your complaint type is ${NAMES[c.category] || c.category}. ${text}. Location: ${landmark || 'your current location'}. Should I submit it? Say yes or no.`);
+  await speak(`Your complaint type is ${NAMES[category]}. ${text}. Location: ${landmark || 'your current location'}. Should I submit it? Say yes or no.`);
 
   for (let i = 0; i < 3; i++) {
     if (t !== turn) return;
