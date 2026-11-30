@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Complaint App (Demo)</title>
+<style>
+  html{min-height:100%;background:radial-gradient(circle at 55% 18%,#1331c9 0,#071774 42%,#040a40 100%) fixed}
+  body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;padding:16px 24px 24px 224px;color:#fff}
+  body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:35vh;z-index:-1;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'%3E%3Cpath fill='%232563eb' fill-opacity='.3' d='M0 160C240 60 480 260 720 160S1200 60 1440 160V320H0Z'/%3E%3Cpath fill='%237c3aed' fill-opacity='.3' d='M0 220C240 300 480 100 720 200S1200 300 1440 180V320H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+  [hidden]{display:none!important}
+  button,select,textarea,input:not([type=checkbox]){font:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #8ea2ff}
+  button{cursor:pointer;background:#eef2ff;color:#0a1550}
+  img{max-width:100%}
+  a{color:#a9c4ff}
+  #msg{max-width:600px;margin:0 auto 10px;background:#fff3cd;color:#111;padding:12px;border-radius:8px}
+  #msg:empty{display:none}
+  .mic{background:#3b5bff;color:#fff}
+  .card{border:1px solid #8ea2ff;border-radius:10px;padding:10px;margin:8px 0;background:rgba(255,255,255,.08)}
+  #form,#dashboard{max-width:600px;margin:auto}
+
+  /* Front page */
+  #home{max-width:420px;margin:auto;text-align:center}
+  .orb{display:flex;align-items:center;justify-content:center;width:180px;height:180px;margin:55px auto;padding:0;border-radius:50%;border:2px solid #4b5fff;
+    background:radial-gradient(circle,#2446f0,#0b1c8c);
+    box-shadow:0 0 35px #2c47ff,0 0 0 30px rgba(70,100,255,.1),0 0 0 31px rgba(110,140,255,.25)}
+  #home h1{font-size:46px;margin:0}
+  .tagline{font-size:24px;line-height:1.4;margin:14px 0 26px}
+  #homeText:placeholder-shown:not(.show){display:none}
+  .type-link{display:block;width:auto;margin:0 auto 12px;background:none;border:0;color:#a9c4ff;font-size:14px;text-decoration:underline}
+  .photo-btn{display:flex;align-items:center;justify-content:center;gap:20px;padding:18px;border:2px dashed #7f95ff;border-radius:24px;background:rgba(10,25,110,.55);font-size:21px;cursor:pointer}
+  .photo-btn span{border-left:1px solid #7f95ff;padding-left:20px}
+  #homePreview{max-height:180px;border-radius:12px;margin-top:10px}
+  .primary{margin-top:28px;padding:18px;border:0;border-radius:40px;background:#adc6ff;font-size:22px;font-weight:700}
+
+  /* Left bar */
+  #sidebar{position:fixed;top:0;left:0;bottom:0;width:200px;box-sizing:border-box;padding:16px 12px;background:rgba(255,255,255,.07)}
+  #sidebar button{font-size:15px;text-align:left}
+  @media (max-width:600px){
+    body{padding:16px}
+    #sidebar{position:static;width:auto;display:flex;gap:8px;margin:-16px -16px 16px;padding:8px}
+  }
+</style>
+</head>
+<body>
+<h2>Complaint App</h2>
+<p id="msg" role="status"></p>
+
+<div id="home">
+  <button class="orb" onclick="speakFromHome()" aria-label="Tap to speak">
+    <svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#dbe6ff" stroke-width="1.7" stroke-linecap="round">
+      <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#fff" stroke="none"/>
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>
+    </svg>
+  </button>
+
+  <h1>VoiceMate</h1>
+  <p class="tagline">Speak Out the Problem</p>
+
+  <input id="homeText" placeholder="Describe your problem..." maxlength="1000" aria-label="Describe your problem">
+  <button class="type-link" onclick="$('homeText').classList.add('show'); $('homeText').focus()">or type instead</button>
+
+  <label class="photo-btn">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 11V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5M3 16l5-5 5 5"/>
+      <circle cx="14" cy="8" r="1.5"/>
+      <path d="M18 14v8M14 18h8"/>
+    </svg>
+    <span>Add Photo</span>
+    <input type="file" id="homePhoto" accept="image/*" capture="environment" hidden>
+  </label>
+  <img id="homePreview" alt="Your photo" hidden>
+
+  <button class="primary" onclick="submitFromHome()">Submit Complaint &nbsp;→</button>
+</div>
+
+</div>
+
+<div id="form" hidden>
+  <label>📷 Photo <input type="file" id="photo" accept="image/*" capture="environment"></label>
+  <img id="preview" alt="Photo" hidden>
+  <button class="mic" onclick="recordProblem()">🎤 Speak the problem</button>
+  <textarea id="text" rows="3" placeholder="Your words appear here (you can also type)"></textarea>
+  <select id="category">
+  <option value="">-- Type of problem --</option>
+  <option value="roads">Roads &amp; Infrastructure</option>
+  <option value="water">Water &amp; Sanitation</option>
+  <option value="electricity">Electricity</option>
+  <option value="waste">Waste Management</option>
+  <option value="transport">Transportation</option>
+  <option value="health">Healthcare</option>
+  <option value="education">Education</option>
+  <option value="safety">Public Safety</option>
+</select>
+  <button onclick="getLocation()">📍 Get location again</button>
+  <p id="locText"></p>
+  <label><input type="checkbox" id="locOk"> This location is correct</label>
+  <input id="landmark" placeholder="Address / nearby landmark">
+  <button class="mic" onclick="readBack()">🔊 Listen and confirm</button>
+  <button id="yesBtn" onclick="save()" hidden>✅ Yes, submit</button>
+  <button onclick="goHome()">Cancel</button>
+</div>
+
+<div id="dashboard" hidden>
+  <p><b>SIMULATED:</b> This is not connected to any real government system.</p>
+  <div id="list"></div>
+  <button onclick="goHome()">Back</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const NAMES = {
+  roads: 'Roads & Infrastructure',
+  water: 'Water & Sanitation',
+  electricity: 'Electricity',
+  waste: 'Waste Management',
+  transport: 'Transportation',
+  health: 'Healthcare',
+  education: 'Education',
+  safety: 'Public Safety'
+};
+const STATUS = {'Received':'has been received', 'In Progress':'is being worked on', 'Resolved':'has been resolved'};
+const KEYWORDS = {
+  roads: ['road','roads','pothole','potholes','bridge','footpath','pavement','sadak','gaddha'],
+  water: ['water','water supply','drain','drains','drainage','sewer','sewage','gutter','toilet','pipe','leakage','waterlogging','water logging','nali','naali','paani','pani'],
+  electricity: ['electricity','electric','power','power cut','light','lights','street light','streetlight','streetlights','pole','wire','wires','transformer','bijli','batti','khamba'],
+  waste: ['garbage','trash','waste','rubbish','litter','dustbin','kachra','kooda'],
+  transport: ['bus','buses','bus stop','transport','traffic','traffic light','traffic signal','parking','metro','train'],
+  health: ['hospital','clinic','doctor','nurse','medicine','ambulance','health','dispensary','mosquito','mosquitoes'],
+  education: ['school','schools','college','teacher','teachers','classroom','education','student','students','library'],
+  safety: ['police','crime','theft','fire','safety','unsafe','danger','dangerous','accident','stray dog','stray dogs']
+};
+let flow = 0, turn = 0, recog = null, coords = null, photoData = '', draft = null;
+
+// ---------- Voice ----------
+const say = t => $('msg').textContent = t;
+
+function cancelVoice() {
+  turn++;
+  draft = null;
+  $('yesBtn').hidden = true;
+  recog?.abort();
+  window.speechSynthesis?.cancel();
+}
+
+function speak(text) {
+  say(text);
+  return new Promise(resolve => {
+    if (!window.speechSynthesis) return resolve();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-IN';
+    const timer = setTimeout(resolve, 3000 + text.length * 120); // if onend never fires
+    u.onend = u.onerror = () => { clearTimeout(timer); resolve(); };
+    speechSynthesis.speak(u);
+  });
+}
+
+function listen() {
+  return new Promise((resolve, reject) => {
+    if (!Recognition) return reject('unsupported');
+    recog?.abort();
+    window.speechSynthesis?.cancel();
+    const r = recog = new Recognition();
+    r.lang = 'en-IN';
+    let done = false;
+    r.onresult = e => { done = true; resolve(e.results[0][0]); };
+    r.onerror = e => { done = true; reject(e.error); };
+    r.onend = () => { if (!done) reject('no-speech'); };
+    r.start();
+  });
+}
+
+function showError(e) {
+  const errors = {
+    'no-speech': 'I could not hear you. Please try again from a quieter place.',
+    'audio-capture': 'No microphone found.',
+    'not-allowed': 'Please allow microphone permission.',
+    'network': 'Internet problem. You can type instead.',
+    'unsupported': 'Voice does not work in this browser. Open Chrome or type instead.'
+  };
+  if (e !== 'aborted') say(errors[e] || 'Something went wrong. Please try again.');
+}
+
+// ---------- Understanding ----------
+const normalize = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+function guessCategory(speech) {
+  const text = ` ${normalize(speech)} `;
+  const scores = Object.entries(KEYWORDS)
+    .map(([name, words]) => [name, words.filter(w => text.includes(` ${w} `)).length])
+    .sort((a, b) => b[1] - a[1]);
+  return scores[0][1] > scores[1][1] ? scores[0][0] : ''; // unknown or tie: user chooses
+}
+
+function yesNo(speech) {
+  const set = s => new Set(s.split(' '));
+  const NO = set('no nope not don dont wrong incorrect cancel nahi nahin');
+  const YES = set('yes yeah yep correct right ok okay sure haan han ha');
+  const FILLER = set('it is that s please save submit do');
+  const words = normalize(speech).split(' ');
+  if (words.some(w => NO.has(w))) return 'no';
+  const clear = words.every(w => YES.has(w) || FILLER.has(w)) && words.some(w => YES.has(w));
+  return clear ? 'yes' : 'unclear';
+}
+
+// ---------- Complaint flow ----------
+function show(page) {
+  ['home','form','dashboard'].forEach(id => $(id).hidden = id !== page);
+}
+
+function goHome() { cancelVoice(); flow++; show('home'); say(''); }
+
+function startComplaint() {
+  flow++;
+  ['photo','text','category','landmark'].forEach(id => $(id).value = '');
+  $('preview').hidden = true;
+  photoData = '';
+  show('form');
+  say('Take a photo, then tap the mic and speak the problem.');
+  if (!homePicture) $('photo').click();
+  getLocation();
+}
+
+$('photo').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const f = flow, img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(img.src);
+    if (f !== flow) return;
+    const k = Math.min(1, 640 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    photoData = $('preview').src = c.toDataURL('image/jpeg', 0.7);
+    $('preview').hidden = false;
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+function getLocation() {
+  cancelVoice();
+  const f = flow;
+  coords = null; $('locOk').checked = false;
+  $('locText').textContent = 'Finding location…';
+  const fail = () => { if (f === flow) $('locText').textContent = 'Location not found. Please type the address.'; };
+  if (!navigator.geolocation) return fail();
+  navigator.geolocation.getCurrentPosition(p => {
+    if (f !== flow) return;
+    const {latitude: lat, longitude: lng, accuracy} = p.coords;
+    coords = {lat, lng};
+    $('locText').innerHTML = `${lat.toFixed(5)}, ${lng.toFixed(5)} (±${Math.round(accuracy)} m)
+      <a target="_blank" href="https://www.google.com/maps?q=${lat},${lng}">Check on map</a>
+      ${accuracy > 100 ? '<br>⚠️ Location is not accurate. Please add the address too.' : ''}`;
+  }, fail, {enableHighAccuracy: true, timeout: 15000});
+}
+
+async function recordProblem() {
+  cancelVoice();
+  const t = turn;
+  say('Listening… please speak');
+  try {
+    const heard = await listen();
+    if (t !== turn) return;
+    $('text').value = heard.transcript;
+    $('category').value = guessCategory(heard.transcript);
+    const unclear = heard.transcript.trim().split(/\s+/).length < 3 ||
+      (heard.confidence > 0 && heard.confidence < 0.45);
+    if (unclear) say('That was not clear. Speak again or correct the text.');
+    else say($('category').value ? 'Please check the type and location.' : 'I could not tell the type. Please choose from the list.');
+  } catch (e) { if (t === turn) showError(e); }
+}
+
+$('text').onchange = () => { $('category').value ||= guessCategory($('text').value); };
+$('form').oninput = cancelVoice; // any edit needs a fresh confirmation
+
+async function readBack() {
+  cancelVoice();
+  const t = turn;
+  const text = $('text').value.trim(), category = $('category').value;
+  const landmark = $('landmark').value.trim();
+  const location = $('locOk').checked ? coords : null; // unconfirmed location is not saved
+  if (!text) return speak('Please tell me the problem first.');
+  if (!category) return speak('Please choose the type of problem.');
+  if (!location && !landmark) return speak('Tick the location if it is correct, or type the address.');
+
+  draft = {text, category, landmark, location, photo: photoData};
+  $('yesBtn').hidden = false; // backup for very noisy places
+  await speak(`Your complaint type is ${NAMES[c.category] || c.category}. ${text}. Location: ${landmark || 'your current location'}. Should I submit it? Say yes or no.`);
+
+  for (let i = 0; i < 3; i++) {
+    if (t !== turn) return;
+    say('Listening… say "yes" or "no"');
+    try {
+      const heard = await listen();
+      if (t !== turn) return;
+      const answer = yesNo(heard.transcript);
+      if (answer === 'yes') return save();
+      if (answer === 'no') { cancelVoice(); return speak('Okay. Make your changes, then listen again.'); }
+      await speak('I did not understand. Please say yes or no.');
+    } catch (e) {
+      if (t !== turn) return;
+      if (e !== 'no-speech') return showError(e);
+    }
+  }
+  if (t === turn) speak('Not submitted yet. Press the yes button or listen again.');
+}
+
+// ---------- Saving, status, dashboard ----------
+const load = () => JSON.parse(localStorage.getItem('complaints') || '[]');
+const store = list => localStorage.setItem('complaints', JSON.stringify(list));
+
+function save() {
+  if (!draft) return;
+  const list = load();
+  const number = 1001 + list.length;
+  list.push({...draft, id: `SK-${number}`, status: 'Received', time: new Date().toLocaleString('en-IN')});
+  try { store(list); }
+  catch { return speak('Could not save. Storage is full.'); }
+  goHome();
+  speak(`Complaint submitted. Your ticket number is S K ${String(number).split('').join(' ')}.`);
+}
+
+async function checkStatus() {
+  cancelVoice();
+  const t = turn;
+  say('Ask: "What happened to my complaint?"');
+  try {
+    const heard = await listen();
+    if (t !== turn) return;
+    const q = normalize(heard.transcript).replace(/(\d) (?=\d)/g, '$1');
+    if (!/complaint|status|ticket|happened|shikayat|kya hua/.test(q))
+      return speak('I did not understand. Ask: what happened to my complaint?');
+    const number = q.match(/\d{4,}/)?.[0]; // a spoken number, otherwise the latest one
+    const c = number ? load().find(x => x.id === `SK-${number}`) : load().at(-1);
+    speak(c ? `Your complaint ${c.id} ${STATUS[c.status]}.` : 'No complaint found.');
+  } catch (e) { if (t === turn) showError(e); }
+}
+
+function openDashboard() {
+  cancelVoice(); show('dashboard'); say('Authority dashboard (demo)');
+  const list = load();
+  $('list').replaceChildren(...list.slice().reverse().map(c => {
+    const card = document.createElement('div'); card.className = 'card';
+    const info = document.createElement('p'); info.style.whiteSpace = 'pre-line';
+    const gps = c.location ? `${c.location.lat}, ${c.location.lng}` : '';
+    info.textContent = `${c.id} | ${NAMES[c.category]}\n${c.text}\n${c.landmark} ${gps}\n${c.time}`;
+    card.append(info);
+    if (c.photo) { const img = new Image(); img.src = c.photo; card.append(img); }
+    const select = document.createElement('select');
+    Object.keys(STATUS).forEach(s => select.add(new Option(s, s, false, s === c.status)));
+    select.onchange = () => { c.status = select.value; store(list); };
+    card.append(select);
+    return card;
+  }));
+}
+async function speakFromHome() {
+  cancelVoice();
+  const t = turn;
+  say('Listening… please speak');
+  try {
+    const heard = await listen();
+    if (t !== turn) return;
+    $('homeText').value = heard.transcript;
+    say('Check your words, then tap Submit Complaint.');
+  } catch (e) { if (t === turn) showError(e); }
+}
+
+let homePicture = '';
+
+$('homePhoto').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(img.src);
+    const k = Math.min(1, 640 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    homePicture = $('homePreview').src = c.toDataURL('image/jpeg', 0.7);
+    $('homePreview').hidden = false;
+  };
+  img.src = URL.createObjectURL(file);
+};
+
+function submitFromHome() {
+  const text = $('homeText').value.trim();
+  if (!text) return say('Please speak or type your problem first.');
+  startComplaint();
+  $('text').value = text;
+  $('category').value = guessCategory(text);
+  $('homeText').value = '';
+  if (homePicture) {   // carry the photo to the next screen
+    photoData = $('preview').src = homePicture;
+    $('preview').hidden = false;
+    homePicture = '';
+    $('homePhoto').value = '';
+    $('homePreview').hidden = true;
+  }
+  say('Check the photo, type and location, then tap "Listen and confirm".');
+}
+if (!window.isSecureContext) say('Voice and location need localhost or HTTPS. You can type instead.');
+</script>
+</body>
+<nav id="sidebar">
+  <button onclick="checkStatus()">🔎 What happened to my complaint?</button>
+  <button onclick="openDashboard()">🏛️ Dashboard (simulated)</button>
+</nav>
+</html>
